@@ -1,0 +1,15 @@
+{
+  "comfyui_server": "http://127.0.0.1:8188",
+  "workflows_directory": "workflows",
+  "supported_extensions": [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".gif",
+    ".bmp",
+    ".webp",
+    ".tiff",
+    ".tif"
+  ],
+  "workflows": []
+}
