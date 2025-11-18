@@ -41,6 +41,25 @@ echo Python found:
 python --version
 echo.
 
+REM Get Python executable path
+for /f "delims=" %%i in ('where python') do set "PYTHON_PATH=%%i" & goto :found_python
+:found_python
+
+REM Get the directory where python.exe is located
+for %%i in ("%PYTHON_PATH%") do set "PYTHON_DIR=%%~dpi"
+set "PYTHON_DIR=%PYTHON_DIR:~0,-1%"
+set "PYTHONW_PATH=%PYTHON_DIR%\pythonw.exe"
+
+REM Check if pythonw.exe exists
+if not exist "%PYTHONW_PATH%" (
+    echo WARNING: pythonw.exe not found at %PYTHONW_PATH%
+    echo Using python.exe instead...
+    set "PYTHONW_PATH=%PYTHON_PATH%"
+)
+
+echo Python executable: %PYTHONW_PATH%
+echo.
+
 REM Install required Python packages
 echo Installing required Python packages...
 python -m pip install -r "%INSTALL_DIR%\requirements.txt" --quiet
@@ -53,6 +72,10 @@ REM Create registry entries for context menu
 echo.
 echo Creating Windows Explorer context menu entries...
 echo.
+
+REM Escape backslashes for registry
+set "ESCAPED_DIR=%INSTALL_DIR:\=\\%"
+set "ESCAPED_PYTHONW=%PYTHONW_PATH:\=\\%"
 
 REM Define supported image extensions
 set "EXTENSIONS=.jpg .jpeg .png .gif .bmp .webp .tiff .tif"
@@ -67,9 +90,6 @@ REM Add context menu for each extension
 for %%E in (%EXTENSIONS%) do (
     echo Creating entry for %%E files...
 
-    REM Escape backslashes for registry
-    set "ESCAPED_DIR=%INSTALL_DIR:\=\\%"
-
     REM Add registry keys
     echo [HKEY_CLASSES_ROOT\SystemFileAssociations\%%E\shell\SendToComfyUI] >> "%REG_FILE%"
     echo @="Send to ComfyUI" >> "%REG_FILE%"
@@ -77,7 +97,7 @@ for %%E in (%EXTENSIONS%) do (
     echo. >> "%REG_FILE%"
 
     echo [HKEY_CLASSES_ROOT\SystemFileAssociations\%%E\shell\SendToComfyUI\command] >> "%REG_FILE%"
-    echo @="pythonw.exe \"!ESCAPED_DIR!\\src\\comfy_sender.py\" \"%%1\"" >> "%REG_FILE%"
+    echo @="\"%ESCAPED_PYTHONW%\" \"%ESCAPED_DIR%\\src\\comfy_sender.py\" \"%%1\"" >> "%REG_FILE%"
     echo. >> "%REG_FILE%"
 )
 
